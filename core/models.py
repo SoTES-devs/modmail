@@ -15,6 +15,8 @@ from typing import Dict, Optional
 import discord
 from discord.ext import commands
 
+from core.log_format import ConsoleFormatter, is_useful
+
 
 try:
     from colorama import Fore, Style
@@ -148,10 +150,7 @@ class FileFormatter(logging.Formatter):
         return super().format(record)
 
 
-log_stream_formatter = logging.Formatter(
-    "%(asctime)s %(name)s[%(lineno)d] - %(levelname)s: %(message)s",
-    datefmt="%m/%d/%y %H:%M:%S",
-)
+log_stream_formatter = ConsoleFormatter()
 
 log_file_formatter = FileFormatter(
     "%(asctime)s %(name)s[%(lineno)d] - %(levelname)s: %(message)s",
@@ -226,6 +225,7 @@ def create_log_handler(
 
     if filename is None:
         handler = StreamHandler(stream=sys.stdout, **kwargs)
+        handler.addFilter(is_useful)
         formatter = log_stream_formatter
     elif not rotating:
         handler = FileHandler(filename, mode=mode, encoding=encoding, **kwargs)
